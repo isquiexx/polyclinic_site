@@ -1,0 +1,170 @@
+{% extends 'main/base.html' %}
+{% block title %}Запись на приём{% endblock %}
+{% block content %}
+<div class="appointment-block">
+    <h2>Запись на приём</h2>
+    {% if message %}<div class="success">{{ message }}</div>{% endif %}
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <form method="post" class="appointment-form" autocomplete="off" id="appointment-form">
+        {% csrf_token %}
+        <label>ФИО ребёнка:<br>
+            <input type="text" name="child_name" id="child_name" required pattern="[А-Яа-яЁё\s-]+" title="Только русские буквы" placeholder="Иванов Иван Иванович" value="{{ form_data.child_name|default:'' }}">
+            <div class="field-error" id="child_name_error"></div>
+        </label><br>
+        <label>Возраст ребёнка:<br>
+            <div class="age_vibor">
+            <input type="number" name="child_age" id="child_age" min="1" max="18" required placeholder="7" style="width: 60px;" value="{{ form_data.child_age|default:'' }}">
+            <select name="age_unit" id="age_unit">
+                <option value="years" {% if form_data.age_unit != 'months' %}selected{% endif %}>лет</option>
+                <option value="months" {% if form_data.age_unit == 'months' %}selected{% endif %}>мес.</option>
+            </select>
+            </div>
+            <div class="field-error" id="child_age_error"></div>
+        </label><br>
+        <label>ФИО родителя:<br>
+            <input type="text" name="parent_name" id="parent_name" required pattern="[А-Яа-яЁё\s-]+" title="Только русские буквы" placeholder="Иванова Мария Петровна" value="{{ form_data.parent_name|default:'' }}">
+            <div class="field-error" id="parent_name_error"></div>
+        </label><br>
+        <label>Email родителя:<br>
+            <input type="email" name="email" id="email" required placeholder="parent@example.com" value="{{ form_data.email|default:'' }}">
+            <div class="field-error" id="email_error"></div>
+        </label><br>
+        <label>Телефон:<br>
+            <input type="text" name="phone" id="phone-input" required pattern="\+\d \(\d{3}\) - \d{3} - \d{2} - \d{2}" title="Формат: +7 (999) - 123 - 45 - 67" placeholder="+7 (999) - 123 - 45 - 67" value="{{ form_data.phone|default:'' }}">
+            <div class="field-error" id="phone_error"></div>
+        </label><br>
+        <label>Кабинет:<br>
+            <select name="cabinet" id="cabinet" required>
+                <option value="">Выберите кабинет</option>
+                {% for cab in cabinets %}
+                <option value="{{ cab.cabinet_number }} - {{ cab.cabinet_name }}" {% if form_data.cabinet == cab.cabinet_number|add:' - '|add:cab.cabinet_name %}selected{% endif %}>{{ cab.cabinet_number }} - {{ cab.cabinet_name }}</option>
+                {% endfor %}
+            </select>
+            <div class="field-error" id="cabinet_error"></div>
+        </label><br>
+        <label>Дата:<br>
+            <input type="date" name="date" id="date" required min="{{ today }}" max="{{ max_date }}" value="{{ form_data.date|default:'' }}">
+            <div class="field-error" id="date_error"></div>
+        </label><br>
+        <label>Время:<br>
+            <input type="time" name="time" id="time" min="08:00" max="17:00" step="900" required value="{{ form_data.time|default:'' }}">
+            <div class="field-error" id="time_error"></div>
+        </label><br>
+        <button type="submit">Записаться</button>
+    </form>
+</div>
+<script>
+// Маска для телефона
+const phoneInput = document.getElementById('phone-input');
+if (phoneInput) {
+    phoneInput.addEventListener('input', function(e) {
+        let x = phoneInput.value.replace(/[^\d]/g, '');
+        let formatted = '';
+        if (x.length > 0) formatted = '+' + x[0];
+        if (x.length > 1) formatted += ' (' + x.slice(1, 4);
+        if (x.length >= 4) formatted += ')';
+        if (x.length >= 4) formatted += ' - ' + x.slice(4, 7);
+        if (x.length >= 7) formatted += ' - ' + x.slice(7, 9);
+        if (x.length >= 9) formatted += ' - ' + x.slice(9, 11);
+        phoneInput.value = formatted;
+    });
+}
+
+function showError(id, msg) {
+    document.getElementById(id).textContent = msg || '';
+}
+function validateChildName() {
+    const v = child_name.value.trim();
+    if (!v) { showError('child_name_error', ''); return true; }
+    if (!/^[А-ЯЁ][а-яёА-ЯЁ\s-]+$/.test(v)) { showError('child_name_error', 'Только русские буквы, с заглавной'); return false; }
+    showError('child_name_error', ''); return true;
+}
+function validateParentName() {
+    const v = parent_name.value.trim();
+    if (!v) { showError('parent_name_error', ''); return true; }
+    if (!/^[А-ЯЁ][а-яёА-ЯЁ\s-]+$/.test(v)) { showError('parent_name_error', 'Только русские буквы, с заглавной'); return false; }
+    showError('parent_name_error', ''); return true;
+}
+function validateChildAge() {
+    const v = child_age.value.trim();
+    const unit = age_unit.value;
+    if (!v) { showError('child_age_error', ''); return true; }
+    const n = Number(v);
+    if (unit === 'years') {
+        if (!(n >= 1 && n <= 18)) { showError('child_age_error', 'Возраст: 1-18 лет'); return false; }
+    } else {
+        if (!(n >= 1 && n <= 12)) { showError('child_age_error', 'Возраст: 1-12 мес.'); return false; }
+    }
+    showError('child_age_error', ''); return true;
+}
+function validatePhone() {
+    const v = phoneInput.value.trim();
+    if (!v) { showError('phone_error', ''); return true; }
+    if (!/^\+\d \(\d{3}\) - \d{3} - \d{2} - \d{2}$/.test(v)) { showError('phone_error', 'Формат: +7 (999) - 123 - 45 - 67'); return false; }
+    showError('phone_error', ''); return true;
+}
+function validateCabinet() {
+    if (!cabinet.value) { showError('cabinet_error', 'Выберите кабинет'); return false; }
+    showError('cabinet_error', ''); return true;
+}
+function validateDate() {
+    const v = date.value;
+    if (!v) { showError('date_error', ''); return true; }
+    const min = new Date(date.min);
+    const max = new Date(date.max);
+    const d = new Date(v);
+    if (d < min || d > max) { showError('date_error', 'Дата только в пределах 2 месяцев'); return false; }
+    showError('date_error', ''); return true;
+}
+function validateTime() {
+    const v = time.value;
+    if (!v) { showError('time_error', ''); return true; }
+    if (v < '08:00' || v > '17:00') { showError('time_error', 'Время с 8:00 до 17:00'); return false; }
+    showError('time_error', ''); return true;
+}
+const child_name = document.getElementById('child_name');
+const child_age = document.getElementById('child_age');
+const age_unit = document.getElementById('age_unit');
+const parent_name = document.getElementById('parent_name');
+const email = document.getElementById('email');
+const cabinet = document.getElementById('cabinet');
+const date = document.getElementById('date');
+const time = document.getElementById('time');
+child_name.addEventListener('input', validateChildName);
+parent_name.addEventListener('input', validateParentName);
+child_age.addEventListener('input', validateChildAge);
+age_unit.addEventListener('change', validateChildAge);
+phoneInput.addEventListener('input', validatePhone);
+cabinet.addEventListener('change', validateCabinet);
+date.addEventListener('change', validateDate);
+time.addEventListener('change', validateTime);
+
+document.getElementById('appointment-form').addEventListener('submit', function(e) {
+    let valid = true;
+    if (!validateChildName()) valid = false;
+    if (!validateParentName()) valid = false;
+    if (!validateChildAge()) valid = false;
+    if (!validatePhone()) valid = false;
+    if (!validateCabinet()) valid = false;
+    if (!validateDate()) valid = false;
+    if (!validateTime()) valid = false;
+    if (!valid) {
+        e.preventDefault();
+    }
+});
+    document.getElementById('appointment-form').addEventListener('submit', function(e) {
+    let valid = true;
+    if (!validateChildName()) valid = false;
+    if (!validateParentName()) valid = false;
+    if (!validateChildAge()) valid = false;
+    if (!validatePhone()) valid = false;
+    if (!validateCabinet()) valid = false;
+    if (!validateDate()) valid = false;
+    if (!validateTime()) valid = false;
+    if (!valid) {
+        alert('Форма содержит ошибки!');
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %} 

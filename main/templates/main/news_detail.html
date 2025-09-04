@@ -1,0 +1,26 @@
+{% extends 'main/base.html' %}
+{% block title %}{{ news_item.title }}{% endblock %}
+{% block content %}
+<div class="news-detail-bg">
+    <div class="news-detail-content">
+        <div class="news-detail-date">{{ news_item.created_at|date:'d E Y' }}</div>
+        <h1 class="news-detail-title">{{ news_item.title }}</h1>
+        <div class="news-detail-text">{{ news_item.content|linebreaks }}</div>
+        {% if news_item.images.all %}
+        <div class="news-gallery">
+            <div class="news-gallery-slider" id="news-gallery-slider">
+                {% for img in news_item.images.all %}
+                <div class="news-gallery-slide">
+                    <a href="{{ img.image.url }}" rel="group"> <img src="{{ img.image.url }}" alt="{{ img.alt|default:news_item.title }}"></a>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="gallery-prev" id="gallery-prev">&#8592;</button>
+            <button class="gallery-next" id="gallery-next">&#8594;</button>
+        </div>
+        {% endif %}
+        <a href="/news/" class="news-detail-back-btn">Вернуться к новостям</a>
+    </div>
+</div>
+<script src="/static/main/gallery.js"></script>
+{% endblock %} 

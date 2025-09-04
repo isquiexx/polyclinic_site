@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Детская поликлиника ГУЗ “Борзинская ЦРБ”{% endblock %}</title>
+    <link rel="stylesheet" href="/static/main/style.css?v=3.0">
+    <link rel="shortcut icon" href="/static/main/logo.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+</head>
+<body>
+    
+    <div id="accessibility-modal" class="accessibility-modal">
+        <div class="accessibility-modal-bg"></div>
+        <div class="accessibility-modal-content">
+            <div class="accessibility-modal-header">
+                <span class="accessibility-modal-title">Настройки</span>
+                <button class="accessibility-modal-close" id="accessibility-modal-close" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="accessibility-modal-controls">
+                <div class="accessibility-row">
+                    <button class="accessibility-btn-contrast" data-mode="negative">Негатив</button>
+                    <button class="accessibility-btn-contrast" data-mode="mono">Монохром</button>
+                </div>
+                <div class="accessibility-row">
+                    <button class="accessibility-btn-contrast" data-mode="dark">Темный контраст</button>
+                    <button class="accessibility-btn-contrast" data-mode="light">Светлый контраст</button>
+                </div>
+                <div class="accessibility-row">
+                    <button class="accessibility-btn-contrast" data-mode="faded">Бледнее</button>
+                    <button class="accessibility-btn-contrast" data-mode="bright">Ярче</button>
+                </div>
+                <div class="accessibility-row">
+                    <button class="accessibility-btn-contrast" data-mode="links">Выделить ссылки</button>
+                    <button class="accessibility-btn-contrast" data-mode="headers">Выделить заголовки</button>
+                </div>
+                <div class="accessibility-slider-row">
+                    <label>Размер шрифта</label>
+                    <input type="range" min="80" max="200" value="100" id="access-font-size" />
+                    <span id="access-font-size-value">100%</span>
+                </div>
+                <div class="accessibility-slider-row">
+                    <label>Высота строки</label>
+                    <input type="range" min="100" max="200" value="100" id="access-line-height" />
+                    <span id="access-line-height-value">100%</span>
+                </div>
+                <div class="accessibility-slider-row">
+                    <label>Кернинг</label>
+                    <input type="range" min="100" max="200" value="100" id="access-letter-spacing" />
+                    <span id="access-letter-spacing-value">100%</span>
+                </div>
+            </div>
+            <button class="accessibility-modal-reset" id="accessibility-modal-reset" title="Сбросить настройки">&#8634;</button>
+        </div>
+    </div>
+    
+    <div id="search-modal" class="search-modal">
+        <div class="search-modal-bg"></div>
+        <form class="search-modal-content" id="search-modal-form" action="/search/" method="get" autocomplete="off">
+            <input type="text" name="q" id="search-modal-input" placeholder="Поиск по сайту..." required />
+            <button type="submit" class="search-modal-btn">Найти</button>
+            <button type="button" class="search-modal-close" id="search-modal-close" aria-label="Закрыть поиск">&times;</button>
+        </form>
+    </div>
+    
+    <header class="top-header">
+        <div class="container top-header-flex">
+            <a href="/" class="logo-link"><img src="/static/main/logo11-03-03.svg" alt="Логотип Детская поликлиника г. Борзя" class="site-logo"></a>
+            <div class="header-info">
+                <div class="header-contacts">
+                    <span class="header-address">г. Борзя, ул. Ленина, 10</span>
+                    <span class="header-phone">+8 (929) 486-35-65</span>
+                </div>
+            </div>
+            <button class="search-btn" aria-label="Поиск по сайту">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="11" cy="11" r="7" stroke="#212121" stroke-width="2"/>
+                    <line x1="16.4142" y1="16" x2="21" y2="20.5858" stroke="#212121" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+<header class="nav-header">
+    <div class="container nav-header-flex">
+        <button class="burger" id="burger-btn" aria-label="Открыть меню">
+            <span></span><span></span><span></span>
+        </button>
+        <nav id="main-nav">
+            <ul>
+                <li><a href="/" class="{% if request.path == '/' %}active{% endif %}">Главная</a></li>
+                <li class="nav-item dropdown" id="about-dropdown">
+                    <a href="{% url 'about' %}" class="nav-link {% if '/about' in request.path %}active{% endif %}">О нас</a>
+                    <ul class="dropdown-menu" id="about-menu">
+                        <li><a href="{% url 'schedule' %}">Структура и режим работы</a></li>
+                        <li><a href="{% url 'documents' %}">Уставные документы</a></li>
+                        <li><a href="{% url 'grafik_priema' %}">График приема граждан руководителями</a></li>
+                        <li><a href="{% url 'dostupnost' %}">Доступность и качество</a></li>
+                    </ul>
+                </li>
+                <li><a href="/news/" class="{% if '/news' in request.path %}active{% endif %}">Новости</a></li>
+                <li class="nav-item dropdown" id="contact-dropdown">
+                    <a href="{% url 'contacts' %}" class="{% if '/contacts' in request.path %}active{% endif %}">Контакты</a>
+                    <ul class="dropdown-menu" id="contact-menu">
+                        <li><a href="{% url 'adresa_podrazdeleniy' %}">Адреса подразделений</a></li>
+                        <li><a href="{% url 'rekvizity' %}">Реквизиты</a></li>
+                        <li><a href="{% url 'organizatsii' %}">Страховые организации</a></li>
+                        <li><a href="{% url 'vyshestoyashchie' %}">Вышестоящие и контролирующие органы</a></li>
+                        <li><a href="{% url 'vopros_otvet' %}">Вопрос-ответ</a></li>
+                    </ul>
+                </li>
+                <li><a href="/appointment/" class="{% if '/appointment' in request.path %}active{% endif %}">Запись на приём</a></li>
+            </ul>
+        </nav>
+        <div class="accessibility-btn-block">
+            <button id="accessibility-btn" class="accessibility-btn" aria-label="Для слабовидящих">
+                <span class="accessibility-btn-label">Для слабовидящих</span>
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="18" cy="18" r="18" fill="#666"/>
+                    <path d="M10 18C11.5 13 16 10 18 10C20 10 24.5 13 26 18" stroke="#fff" stroke-width="2"/>
+                    <path d="M14 18C14.5 16 16 15 18 15C20 15 21.5 16 22 18" stroke="#fff" stroke-width="2"/>
+                    <line x1="11" y1="25" x2="25" y2="11" stroke="#fff" stroke-width="2"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+
+<div class="menu-mob" id="mobile-menu">
+    <div class="mobile-menu-header">
+        <span class="menu-close" id="mobile-menu-close"><i class="fas fa-times"></i></span>
+        <div class="mobile-search-top">
+            <input type="text" placeholder="Поиск..." class="mobile-search-input">
+            <button class="mobile-search-clear"><i class="fas fa-times"></i></button>
+        </div>
+    </div>
+    <ul class="top_menu">
+        <li class="">
+            <a class="parent" href="/" onclick="closeMobileMenu()">
+                <span>Главная</span>
+            </a>
+        </li>
+        <li class="">
+            <div class="menu-item-wrapper">
+                <a href="{% url 'about' %}">
+                    <span>О нас</span>
+                </a>
+                <button class="dropdown-toggle" data-target="about-dropdown">
+                    <i class="fa fa-angle-right"></i>
+                </button>
+            </div>
+            <ul class="clearfix" id="abouts-dropdown" style="display: none;">
+                <li><a href="{% url 'schedule' %}"><span>Структура и режим работы</span></a></li>
+                <li><a href="{% url 'documents' %}"><span>Уставные документы</span></a></li>
+                <li><a href="{% url 'grafik_priema' %}"><span>График приема граждан руководителями</span></a></li>
+                <li><a href="{% url 'dostupnost' %}"><span>Доступность и качество</span></a></li>
+            </ul>
+        </li>
+        <li class="">
+            <a href="/news/" onclick="closeMobileMenu()">
+                <span>Новости</span>
+            </a>
+        </li>
+        <li class="">
+            <div class="menu-item-wrapper">
+                <a href="{% url 'contacts' %}">
+                    <span>Контакты</span>
+                </a>
+                <button class="dropdown-toggle" data-target="contacts-dropdown">
+                    <i class="fa fa-angle-right"></i>
+                </button>
+            </div>
+            <ul class="clearfix" id="contacts-dropdown" style="display: none;">
+                <li><a href="{% url 'adresa_podrazdeleniy' %}"><span>Адреса подразделений</span></a></li>
+                <li><a href="{% url 'rekvizity' %}"><span>Реквизиты</span></a></li>
+                <li><a href="{% url 'organizatsii' %}"><span>Страховые организации</span></a></li>
+                <li><a href="{% url 'vyshestoyashchie' %}"><span>Вышестоящие и контролирующие органы</span></a></li>
+            </ul>
+        </li>
+        <li class="">
+            <a href="/appointment/" onclick="closeMobileMenu()">
+                <span>Запись на приём</span>
+            </a>
+        </li>
+    </ul>
+    <div class="menu-mob__item">
+        <div class="header__phone">
+            +8 (929) 486-35-65
+        </div>
+    </div>
+    <div class="menu-mob__item">
+        <div class="header__place">
+            г. Борзя, ул. Ленина, 10
+        </div>
+    </div>
+</div>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <div class="useful-slider-block">
+        <h2>ПОЛЕЗНЫЕ САЙТЫ</h2>
+        <div class="useful-slider">
+            <button class="slider-arrow left" id="slider-prev">&#60;</button>
+            <div class="slider-view">
+                <a href="http://www.kremlin.ru/" target="_blank" class="slider-slide" data-index="0">
+                    <img src="/static/main/slider1.png" alt="Кремль">
+                </a>
+                <a href="http://government.ru/" target="_blank" class="slider-slide" data-index="1">
+                    <img src="/static/main/slider2.png" alt="Правительство России">
+                </a>
+                <a href="http://duma.gov.ru/" target="_blank" class="slider-slide" data-index="2">
+                    <img src="/static/main/slider3.png" alt="Гос. Дума">
+                </a>
+                <a href="https://www.chitazdrav.ru/node/7739" target="_blank" class="slider-slide" data-index="3">
+                    <img src="/static/main/slider4.jpg" alt="Горячая линия">
+                </a>
+                <a href="https://anketa.rosminzdrav.ru/staticmojustank/1080#reviews" target="_blank" class="slider-slide" data-index="4">
+                    <img src="/static/main/slider5.jpg" alt="Анкета">
+                </a>
+                <a href="https://www.chitazdrav.ru/node/9382" target="_blank" class="slider-slide" data-index="5">
+                    <img src="/static/main/slider6.jpg" alt="РепЗдоровье">
+                </a>
+                <a href="https://chitazdrav.ru/form/oprosnik-dlya-ocenki-priverzhenn" target="_blank" class="slider-slide" data-index="6">
+                    <img src="/static/main/slider7.jpg" alt="Опрос">
+                </a>
+                <a href="https://www.chitazdrav.ru/node/29" target="_blank" class="slider-slide" data-index="7">
+                    <img src="/static/main/slider8.png" alt="Линия">
+                </a>
+                <a href="https://chitamiac.ru/" target="_blank" class="slider-slide" data-index="8">
+                    <img src="/static/main/slider9.jpg" alt="Центр">
+                </a>
+                <a href="https://chitazdrav.ru/" target="_blank" class="slider-slide" data-index="9">
+                    <img src="/static/main/slider10.png" alt="ЖитьСчастливо">
+                </a>
+                <a href="https://www.takzdorovo.ru/" target="_blank" class="slider-slide" data-index="10">
+                    <img src="/static/main/slider11.jpg" alt="ТакЗдорово">
+                </a>
+                <a href="https://www.chitazdrav.ru/node/29" target="_blank" class="slider-slide" data-index="11">
+                    <img src="/static/main/slider12.jpg" alt="Контакт-центр">
+                </a>
+            </div>
+            <button class="slider-arrow right" id="slider-next">&#62;</button>
+        </div>
+    </div>
+    <div class="footer-info-block">
+            <div class="footer-contacts-overlay">
+                <div class="footer-contacts">
+                    <h2>Государственное учреждение здравоохранения<br>«Борзинская центральная районная больница»</h2>
+                    <div class="footer-contact-item">
+                        <b>Адрес</b>
+                        <div>г. Борзя, ул. Ленина, 10</div>
+                    </div>
+                    <div class="footer-contact-item">
+                        <b>E-mail</b>
+                        <div>crb_borzia@mail.ru</div>
+                    </div>
+                    <div class="footer-contact-item">
+                        <b>Телефон</b>
+                        <div>
+                            <div>Регистратура</div>
+                            <div><b>+7(30) 233 3-11-55</b></div>
+                            <div><b>+7(30) 233 3-15-41</b></div>
+                            <div style="margin-top: 8px;">Приемная гл. врача.</div>
+                            <div><b>+7(30) 233 3-12-48</b></div>
+                        </div>
+                    </div>
+                </div>
+                <a class="footer-yandex-link" href="https://yandex.ru/maps/?ll=116.525%2C50.387&z=16&mode=search&text=Борзя%20ул.%20Ленина%2010" target="_blank">Открыть в Яндекс Картах</a>
+            </div>
+            <div class="footer-map-bg">
+                <iframe src="https://yandex.ru/map-widget/v1/?scroll=true&amp;source=constructor-api&amp;um=constructor%3Acc2fd5516da70e3c68ef8df519d60d3cb652025f5138b14f1a57a4b50f719dbc" frameborder="0" allowfullscreen="true" width="100%" height="100%" style="display: block;"></iframe>
+            </div>
+        </div>
+    <footer>
+        <div class="footer-main">
+            <p>Детская поликлиника &copy; {{year}} г. Борзя</p>
+            <p>ГОСУДАРСТВЕННОЕ УЧРЕЖДЕНИЕ ЗДРАВООХРАНЕНИЯ "БОРЗИНСКАЯ ЦЕНТРАЛЬНАЯ РАЙОННАЯ БОЛЬНИЦА"</p>
+            <p>Главный врач: Астраханцева Наталья Иннокентьевна</p>
+            <p>Адрес: 674600, Забайкальский край, р-н Борзинский, г. Борзя, ул. Ленина, д. 10</p>
+        </div>
+    </footer>
+    <script src="/static/main/burger.js?v=3.0"></script>
+    <script src="/static/main/slider.js"></script>
+    <script src="/static/main/search.js"></script>
+    <button id="scroll-to-top" class="scroll-to-top" aria-label="Наверх">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="16" r="16" fill="#1958ff"/>
+            <path d="M10 18l6-6 6 6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </button>
+</body>
+</html> 

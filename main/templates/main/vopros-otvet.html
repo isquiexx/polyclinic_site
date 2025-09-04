@@ -1,0 +1,117 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Вопрос-ответ{% endblock %}
+{% block content %}
+<div class="vopros-otvet-page">
+    <h1 class="vopros-title">Вопрос-ответ</h1>
+    
+    
+    <div class="question-form-section">
+        <h2>Задать вопрос</h2>
+        <div class="form-container">
+            {% if message %}
+                <div class="success-message">
+                    {{ message }}
+                </div>
+            {% endif %}
+            
+            {% if error %}
+                <div class="error-message">
+                    {{ error }}
+                </div>
+            {% endif %}
+            
+            <form method="post" class="question-form">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Ваше имя</label>
+                        <input type="text" id="name" name="name" required placeholder="Введите ваше имя">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Ваш E-mail</label>
+                        <input type="email" id="email" name="email" required placeholder="Введите ваш email">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="question">Ваш вопрос</label>
+                    <textarea id="question" name="question" rows="4" required placeholder="Опишите ваш вопрос подробно"></textarea>
+                </div>
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="agreement" required>
+                        Я согласен на <a href="/static/doc/politik-1.pdf" class="link-primary">обработку персональных данных</a>
+                    </label>
+                </div>
+                <button type="submit" class="submit-btn">Отправить вопрос</button>
+            </form>
+        </div>
+    </div>
+    
+    
+    <div class="qa-section">
+        <h2>Вопросы и ответы</h2>
+        <div class="qa-container">
+            {% if published_qa %}
+                <div class="qa-list">
+                    {% for qa in published_qa %}
+                        <div class="qa-item">
+                            <div class="qa-header" onclick="toggleQA({{ qa.id }})">
+                                <div class="qa-title">
+                                    <i class="fas fa-question-circle"></i>
+                                    <span class="qa-question-preview">
+                                        {% if qa.question_text|length > 80 %}
+                                            {{ qa.question_text|slice:":80" }}...
+                                        {% else %}
+                                            {{ qa.question_text }}
+                                        {% endif %}
+                                    </span>
+                                    <span class="qa-date">({{ qa.created_at|date:"d.m.Y" }})</span>
+                                </div>
+                                <div class="qa-toggle">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                            <div class="qa-content" id="qa-content-{{ qa.id }}">
+                                <div class="qa-question">
+                                    <h4>Вопрос от {{ qa.name }}:</h4>
+                                    <p>{{ qa.question_text }}</p>
+                                </div>
+                                <div class="qa-answer">
+                                    <h4>Ответ:</h4>
+                                    <p>{{ qa.answer_text }}</p>
+                                    <div class="qa-meta">
+                                        <small>Отвечал: {{ qa.answered_by }} ({{ qa.answered_at|date:"d.m.Y H:i" }})</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-qa">
+                    <i class="fas fa-comments"></i>
+                    <p>Пока нет опубликованных вопросов и ответов.</p>
+                    <p>Будьте первым, кто задаст вопрос!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleQA(id) {
+    const content = document.getElementById('qa-content-' + id);
+    const toggle = content.previousElementSibling.querySelector('.qa-toggle');
+    
+    if (content.classList.contains('active')) {
+        content.classList.remove('active');
+        toggle.classList.remove('active');
+    } else {
+        content.classList.add('active');
+        toggle.classList.add('active');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'main/base.html' %}
+{% block content %}
+
+<div class="banner">
+    <div class="banner-text">
+        <p>Детская поликлиника г. Борзя</p>
+        <h1>Качество <br> Доступность <br> Комфорт</h1>
+    </div>
+    <img src="/static/main/banner.jpg" alt="banner">
+</div>
+<div class="banner-bg-full">
+    <div class="banner-bg-content">
+        <h2>Хотите записаться онлайн?</h2>
+        <a href="/appointment/" class="banner-bg-btn">Записаться на приём</a>
+    </div>
+</div>
+<div class="about-block">
+    <h1>О нас</h1>
+    <h2>Мы всегда действуем в интересах юных пациентов, обеспечивая максимально комфортные и удобные условия для предоставления своевременной медицинской помощи</h2>
+    <a href="/about/" class="about-more-btn">О поликлинике</a>
+</div>
+<div class="values-block">
+    <div class="values-title">
+        Ценности<br>и принципы<br>нашей работы
+    </div>
+    <div class="values-list">
+        <div class="value-item">
+            <div class="value-icon"><span class="checkmark"></span></div>
+            <div>
+                <div class="value-title">Профессионализм</div>
+                <div class="value-desc">Мы ответственно относимся к своим профессиональным обязанностям, совершенствуем необходимые знания и навыки, перенимая опыт у коллег, и с готовностью делимся своим</div>
+            </div>
+        </div>
+        <div class="value-item">
+            <div class="value-icon"><span class="checkmark"></span></div>
+            <div>
+                <div class="value-title">Доброжелательность</div>
+                <div class="value-desc">Мы создаем атмосферу, которая направлена на то, чтобы оставить хорошее впечатление от каждого посещения поликлиники. Решаем вопросы эффективно и быстро, мысля и действуя позитивно</div>
+            </div>
+        </div>
+        <div class="value-item">
+            <div class="value-icon"><span class="checkmark"></span></div>
+            <div>
+                <div class="value-title">Доверие</div>
+                <div class="value-desc">Мы открыты и честны по отношению к юным пациентам и их родителям. Мы выстраиваем работу так, чтобы у них не возникало сомнений относительно наших действий</div>
+            </div>
+        </div>
+        <div class="value-item">
+            <div class="value-icon"><span class="checkmark"></span></div>
+            <div>
+                <div class="value-title">Уважение</div>
+                <div class="value-desc">Мы уважаем посетителей и их персональные потребности. Относимся к ним так, как хотели бы, чтобы относились к нам</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="news-section">
+    <div class="news-left">
+        <div class="news-left-content">
+            <div class="news-title"><h1>НОВОСТИ И СОБЫТИЯ</h1></div>
+            <a href="/news/" class="news-all-btn">ВСЕ НОВОСТИ <span class="news-arrow">→</span></a>
+        </div>
+    </div>
+    <div class="news-right">
+        {% for item in news|slice:":2" %}
+        <div class="news-card">
+            <div class="news-date">{{ item.created_at }}</div>
+            <div class="news-header">{{ item.title }}</div>
+            <div class="news-desc">{{ item.content|truncatechars:180 }}</div>
+            <a href="/news/{{ item.id }}/" class="news-card-arrow"><span>→</span></a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

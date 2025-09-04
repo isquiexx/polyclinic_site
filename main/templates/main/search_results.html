@@ -1,0 +1,25 @@
+{% extends 'main/base.html' %}
+{% block title %}Поиск{% endblock %}
+{% block content %}
+<div class="search-page">
+    <div class="search-page-header">
+        <h1 class="search-page-title">Поиск</h1>
+    </div>
+    <form class="search-page-form" action="/search/" method="get" autocomplete="off">
+        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Поиск по сайту..." class="search-page-input" autofocus required />
+        <button type="submit" class="search-page-btn">Найти</button>
+    </form>
+    <div class="search-page-found">Найдено: {{ total_found }}</div>
+    <div class="search-page-results">
+        {% for item in results %}
+            <div class="search-page-result">
+                <a href="{{ item.url }}" class="search-page-result-title">{{ item.title }}</a>
+                <div class="search-page-result-snippet">{{ item.snippet|safe }}</div>
+            </div>
+            <hr class="search-page-divider" />
+        {% empty %}
+            <div class="search-page-noresults">Ничего не найдено. <br> Исправьте поисковую фразу и повторите поиск.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %} 
